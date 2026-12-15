@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack – Smart Personal Finance Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+        .text-teal { color: #0D9488 !important; }
+        .bg-teal { background-color: #0D9488 !important; color: #fff; }
+        .btn-teal { background-color: #0D9488; border-color: #0D9488; color: #fff; font-weight: 500; }
+        .btn-teal:hover { background-color: #0f766e; border-color: #0f766e; color: #fff; }
+        .brand-logo { width: 38px; height: 38px; background: #0D9488; color: #fff; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0B192C 0%, #132743 100%); padding: 1.5rem; }
+        .auth-card { width: 100%; max-width: 440px; border: none; border-radius: 1rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.25); }
+        .stat-card { border: none; border-radius: 0.85rem; box-shadow: 0 2px 10px rgba(0,0,0,0.04); transition: transform 0.15s ease; }
+        .stat-card:hover { transform: translateY(-2px); }
+        .stat-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; }
+        .card { border: none; border-radius: 0.85rem; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+        .nav-link-custom { color: rgba(255,255,255,0.8); padding: 0.45rem 0.85rem; border-radius: 0.5rem; text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: all 0.2s; cursor: pointer; }
+        .nav-link-custom:hover, .nav-link-custom.active { background-color: #0D9488; color: #fff; }
+        .loader-overlay { position: fixed; inset: 0; background: rgba(11, 25, 44, 0.65); z-index: 9999; display: none; align-items: center; justify-content: center; color: #fff; flex-direction: column; gap: 0.75rem; }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+        @media print { .no-print { display: none !important; } }
+    </style>
+</head>
+<body>
+
+<!-- Global Loading Overlay -->
+<div id="globalLoader" class="loader-overlay">
+    <div class="spinner-border text-info" style="width: 3rem; height: 3rem;" role="status"></div>
+    <div class="fw-semibold" id="loaderText">Syncing with Google Sheets...</div>
+</div>
+
+<!-- ========================================================= -->
+<!-- 1. LANDING PAGE VIEW                                      -->
+<!-- ========================================================= -->
+<div id="view-home" class="view-section active">
+    <div class="bg-dark text-white min-vh-100" style="background: radial-gradient(circle at 20% 20%, #132743, #0B192C);">
+        <nav class="navbar navbar-expand-lg navbar-dark py-3 border-bottom border-secondary border-opacity-25">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold fs-4" href="#" onclick="navigate('home')">
+                    <span class="brand-logo"><i class="bi bi-graph-up-arrow"></i></span>
+                    Fin<span class="text-teal">Track</span>
+                </a>
+                <div class="d-flex gap-2">
+                    <button onclick="navigate('login')" class="btn btn-outline-light px-4">Login</button>
+                    <button onclick="navigate('register')" class="btn btn-teal px-4">Get Started</button>
+                </div>
+            </div>
+        </nav>
+
+        <section class="py-5 my-4">
+            <div class="container text-center py-4">
+                <span class="badge bg-teal bg-opacity-25 text-teal border border-info border-opacity-25 px-3 py-2 rounded-pill mb-3">
+                    Pure HTML + JavaScript • Direct Google Sheets Sync
+                </span>
+                <h1 class="display-4 fw-bold mb-3">Master Your Money with <span class="text-teal">Clarity &amp; Control</span></h1>
+                <p class="lead text-light text-opacity-75 mx-auto mb-5" style="max-width: 680px;">
+                    Track income, categorize daily expenses, enforce monthly budgets with smart 80% &amp; 100% threshold alerts, and generate real-time financial reports directly synced with your Google Spreadsheet.
+                </p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <button onclick="navigate('register')" class="btn btn-teal btn-lg px-5 py-3 shadow">Create Free Account <i class="bi bi-arrow-right ms-2"></i></button>
+                    <button onclick="navigate('login')" class="btn btn-outline-light btn-lg px-5 py-3">Sign In</button>
+                </div>
+
+                <div class="row g-4 mt-5 pt-4 text-start">
+                    <div class="col-md-4">
+                        <div class="p-4 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-10 h-100">
+                            <i class="bi bi-speedometer2 fs-2 text-teal mb-3 d-block"></i>
+                            <h5 class="fw-bold">Live Interactive Dashboards</h5>
+                            <p class="text-light text-opacity-75 small mb-0">Visualize monthly cash flow, savings velocity, and category distributions dynamically with Chart.js.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-4 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-10 h-100">
+                            <i class="bi bi-bell-fill fs-2 text-teal mb-3 d-block"></i>
+                            <h5 class="fw-bold">Smart 80% &amp; 100% Budget Alerts</h5>
+                            <p class="text-light text-opacity-75 small mb-0">Set category-level spending caps and receive automatic visual warnings before overspending.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-4 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-10 h-100">
+                            <i class="bi bi-file-earmark-spreadsheet fs-2 text-teal mb-3 d-block"></i>
+                            <h5 class="fw-bold">Google Sheets Cloud Database</h5>
+                            <p class="text-light text-opacity-75 small mb-0">No PHP or XAMPP server required—open directly in any browser and sync live with Google Sheets.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- 2. LOGIN PAGE VIEW                                        -->
+<!-- ========================================================= -->
+<div id="view-login" class="view-section">
+    <div class="auth-wrapper">
+        <div class="card auth-card p-4 p-md-5 bg-white text-dark">
+            <div class="text-center mb-4">
+                <a href="#" onclick="navigate('home')" class="text-decoration-none">
+                    <div class="brand-logo mx-auto mb-2"><i class="bi bi-graph-up-arrow"></i></div>
+                </a>
+                <h4 class="fw-bold">Welcome Back</h4>
+                <p class="text-muted small">Sign in to your FinTrack dashboard</p>
+            </div>
+
+            <div id="loginAlert"></div>
+
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Email Address</label>
+                    <input type="email" id="loginEmail" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <label class="form-label small fw-semibold">Password</label>
+                        <a href="#" onclick="navigate('forgot')" class="small text-decoration-none">Forgot Password?</a>
+                    </div>
+                    <input type="password" id="loginPassword" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-teal w-100 py-2 mt-2">Sign In</button>
+            </form>
+
+            <p class="text-center small text-muted mt-4 mb-0">
+                Don't have an account? <a href="#" onclick="navigate('register')" class="text-decoration-none fw-semibold">Register Now</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- 3. REGISTER PAGE VIEW                                     -->
+<!-- ========================================================= -->
+<div id="view-register" class="view-section">
+    <div class="auth-wrapper">
+        <div class="card auth-card p-4 p-md-5 bg-white text-dark">
+            <div class="text-center mb-4">
+                <a href="#" onclick="navigate('home')" class="text-decoration-none">
+                    <div class="brand-logo mx-auto mb-2"><i class="bi bi-graph-up-arrow"></i></div>
+                </a>
+                <h4 class="fw-bold">Create FinTrack Account</h4>
+                <p class="text-muted small">Start tracking your personal finances today</p>
+            </div>
+
+            <div id="registerAlert"></div>
+
+            <form id="registerForm">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Full Name</label>
+                    <input type="text" id="regName" class="form-control" required minlength="2">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Email Address</label>
+                    <input type="email" id="regEmail" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Preferred Currency</label>
+                    <select id="regCurrency" class="form-select">
+                        <option value="₹" selected>INR (₹)</option>
+                        <option value="$">USD ($)</option>
+                        <option value="€">EUR (€)</option>
+                        <option value="£">GBP (£)</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Password</label>
+                    <input type="password" id="regPassword" class="form-control" required minlength="6">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Confirm Password</label>
+                    <input type="password" id="regConfirmPassword" class="form-control" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-teal w-100 py-2">Create Account</button>
+            </form>
+
+            <p class="text-center small text-muted mt-4 mb-0">
+                Already have an account? <a href="#" onclick="navigate('login')" class="text-decoration-none fw-semibold">Sign In</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- 4. FORGOT PASSWORD VIEW                                   -->
+<!-- ========================================================= -->
+<div id="view-forgot" class="view-section">
+    <div class="auth-wrapper">
+        <div class="card auth-card p-4 p-md-5 bg-white text-dark">
+            <h4 class="fw-bold text-center mb-2">Forgot Password</h4>
+            <p class="text-muted small text-center mb-4">Enter your registered email to reset your password.</p>
+
+            <div id="forgotAlert"></div>
+
+            <form id="forgotForm">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Email Address</label>
+                    <input type="email" id="forgotEmail" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-teal w-100 py-2">Generate Reset Link</button>
+            </form>
+            <div class="text-center mt-3">
+                <a href="#" onclick="navigate('login')" class="small text-decoration-none">Back to Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- 5. RESET PASSWORD VIEW                                    -->
+<!-- ========================================================= -->
+<div id="view-reset" class="view-section">
+    <div class="auth-wrapper">
+        <div class="card auth-card p-4 p-md-5 bg-white text-dark">
+            <h4 class="fw-bold text-center mb-3">Set New Password</h4>
+            <div id="resetAlert"></div>
+            <form id="resetForm">
+                <input type="hidden" id="resetTokenInput">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">New Password</label>
+                    <input type="password" id="resetNewPass" class="form-control" required minlength="6">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Confirm New Password</label>
+                    <input type="password" id="resetConfirmPass" class="form-control" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-teal w-100 py-2">Update Password</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- 6. AUTHENTICATED APP SHELL (DASHBOARD & MODULES)          -->
+<!-- ========================================================= -->
+<div id="appShell" style="display: none;">
+    <nav class="navbar navbar-expand-lg navbar-dark py-3 mb-4 shadow-sm no-print" style="background-color: #0B192C;">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#" onclick="navigate('dashboard')">
+                <span class="brand-logo"><i class="bi bi-graph-up-arrow"></i></span>
+                Fin<span class="text-teal">Track</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <div class="navbar-nav me-auto ms-lg-4 gap-1 my-2 my-lg-0">
+                    <a id="nav-dashboard" onclick="navigate('dashboard')" class="nav-link-custom active"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+                    <a id="nav-income" onclick="navigate('income')" class="nav-link-custom"><i class="bi bi-arrow-down-left-circle me-1"></i>Income</a>
+                    <a id="nav-expenses" onclick="navigate('expenses')" class="nav-link-custom"><i class="bi bi-arrow-up-right-circle me-1"></i>Expenses</a>
+                    <a id="nav-budgets" onclick="navigate('budgets')" class="nav-link-custom"><i class="bi bi-wallet2 me-1"></i>Budgets</a>
+                    <a id="nav-savings" onclick="navigate('savings')" class="nav-link-custom"><i class="bi bi-piggy-bank me-1"></i>Savings</a>
+                    <a id="nav-reports" onclick="navigate('reports')" class="nav-link-custom"><i class="bi bi-file-earmark-bar-graph me-1"></i>Reports</a>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button onclick="syncAllData(true)" class="btn btn-sm btn-outline-info no-print" title="Refresh from Google Sheets"><i class="bi bi-arrow-clockwise"></i></button>
+                    <a id="nav-profile" onclick="navigate('profile')" class="nav-link-custom"><i class="bi bi-person-circle me-1"></i><span id="navUserName">User</span></a>
+                    <button onclick="logoutUser()" class="btn btn-sm btn-outline-danger">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        <div id="configWarning" class="alert alert-warning border-warning" style="display: none;">
+            <strong>Setup Pending:</strong> Please paste your deployed Google Apps Script Web App URL into <code>GOOGLE_SCRIPT_URL</code> inside the <code>&lt;script&gt;</code> section of <code>index.html</code> so data syncs with your Google Sheet.
+        </div>
+
+        <div id="globalToast"></div>
+
+        <!-- ==================== DASHBOARD SUB-VIEW ==================== -->
+        <div id="subview-dashboard" class="app-subview">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <div>
+                    <h4 class="fw-bold mb-0">Financial Dashboard</h4>
+                    <span class="text-muted small" id="currentMonthLabel">Summary</span>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#incomeModal">+ Income</button>
+                    <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#expenseModal">+ Expense</button>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#budgetModal">+ Budget</button>
+                    <button class="btn btn-sm btn-teal" data-bs-toggle="modal" data-bs-target="#savingsModal">+ Savings</button>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted small fw-medium">Monthly Income</span>
+                                <h4 class="fw-bold text-success mt-1 mb-0" id="kpiIncome">₹ 0.00</h4>
+                            </div>
+                            <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-arrow-down-left-circle-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted small fw-medium">Monthly Expenses</span>
+                                <h4 class="fw-bold text-danger mt-1 mb-0" id="kpiExpense">₹ 0.00</h4>
+                            </div>
+                            <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-arrow-up-right-circle-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted small fw-medium">Total Savings</span>
+                                <h4 class="fw-bold text-teal mt-1 mb-0" id="kpiSavings">₹ 0.00</h4>
+                            </div>
+                            <div class="stat-icon bg-info bg-opacity-10 text-teal"><i class="bi bi-piggy-bank-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted small fw-medium">Remaining Budget</span>
+                                <h4 class="fw-bold text-primary mt-1 mb-0" id="kpiBudget">₹ 0.00</h4>
+                            </div>
+                            <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-wallet-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Spending Insights Banner -->
+            <div class="card p-3 mb-4 border-start border-4 border-info">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="stat-icon bg-info bg-opacity-10 text-teal flex-shrink-0"><i class="bi bi-stars"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Smart Financial Insights <span class="badge bg-teal ms-1">AI Preview</span></h6>
+                        <ul class="mb-0 small ps-3" id="aiInsightsList">
+                            <li>Loading insights...</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8">
+                    <div class="card p-4 h-100">
+                        <h6 class="fw-bold mb-3">Income vs Expense (6-Month Overview)</h6>
+                        <div style="height: 300px;"><canvas id="incomeExpenseChart"></canvas></div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card p-4 h-100">
+                        <h6 class="fw-bold mb-3" id="doughnutTitle">Expense Breakdown</h6>
+                        <div style="height: 300px;"><canvas id="expenseDoughnutChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions Table -->
+            <div class="card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Recent Transactions</h6>
+                    <div class="d-flex gap-2">
+                        <button onclick="navigate('income')" class="btn btn-sm btn-outline-success">View All Income</button>
+                        <button onclick="navigate('expenses')" class="btn btn-sm btn-outline-danger">View All Expenses</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Type</th>
+                                <th>Description / Source</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentTransactionsBody">
+                            <tr><td colspan="5" class="text-center py-4 text-muted">No transactions recorded yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== INCOME SUB-VIEW ==================== -->
+        <div id="subview-income" class="app-subview" style="display: none;">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card p-4">
+                        <h5 class="fw-bold mb-3 text-success"><i class="bi bi-plus-circle me-2"></i>Add Income</h5>
+                        <form id="pageIncomeForm">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Income Source</label>
+                                <input type="text" id="incSource" class="form-control" placeholder="e.g., Monthly Salary, Client Project" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Category</label>
+                                <select id="incCategory" class="form-select">
+                                    <option>Salary</option>
+                                    <option>Freelance / Business</option>
+                                    <option>Investments / Dividends</option>
+                                    <option>Bonus / Gift</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Amount</label>
+                                <input type="number" step="0.01" min="0.01" id="incAmount" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Date</label>
+                                <input type="date" id="incDate" class="form-control date-today" required>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">Save Income</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card p-4">
+                        <h5 class="fw-bold mb-3">Income History</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr><th>Source</th><th>Category</th><th>Date</th><th class="text-end">Amount</th><th class="text-end">Action</th></tr>
+                                </thead>
+                                <tbody id="incomeHistoryBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== EXPENSES SUB-VIEW ==================== -->
+        <div id="subview-expenses" class="app-subview" style="display: none;">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card p-4">
+                        <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-dash-circle me-2"></i>Add Expense</h5>
+                        <form id="pageExpenseForm">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Description</label>
+                                <input type="text" id="expDesc" class="form-control" placeholder="e.g., Supermarket, Metro Card" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Category</label>
+                                <select id="expCategory" class="form-select">
+                                    <option>Food & Dining</option>
+                                    <option>Rent & Utilities</option>
+                                    <option>Transport</option>
+                                    <option>Shopping</option>
+                                    <option>Entertainment</option>
+                                    <option>Healthcare</option>
+                                    <option>Education</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Amount</label>
+                                <input type="number" step="0.01" min="0.01" id="expAmount" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Date</label>
+                                <input type="date" id="expDate" class="form-control date-today" required>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100">Save Expense</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card p-4">
+                        <h5 class="fw-bold mb-3">Expense History</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr><th>Description</th><th>Category</th><th>Date</th><th class="text-end">Amount</th><th class="text-end">Action</th></tr>
+                                </thead>
+                                <tbody id="expenseHistoryBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== BUDGETS SUB-VIEW ==================== -->
+        <div id="subview-budgets" class="app-subview" style="display: none;">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card p-4">
+                        <h5 class="fw-bold mb-3 text-primary"><i class="bi bi-wallet2 me-2"></i>Set Monthly Budget</h5>
+                        <form id="pageBudgetForm">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Category</label>
+                                <select id="budCategory" class="form-select">
+                                    <option>Food & Dining</option>
+                                    <option>Rent & Utilities</option>
+                                    <option>Transport</option>
+                                    <option>Shopping</option>
+                                    <option>Entertainment</option>
+                                    <option>Healthcare</option>
+                                    <option>Education</option>
+                                    <option>Overall</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Budget Cap</label>
+                                <input type="number" step="0.01" min="1" id="budAmount" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Month</label>
+                                <input type="month" id="budMonth" class="form-control month-today" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Save Budget Limit</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card p-4">
+                        <h5 class="fw-bold mb-3">Active Budgets &amp; Threshold Alerts</h5>
+                        <div id="budgetsListContainer"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SAVINGS SUB-VIEW ==================== -->
+        <div id="subview-savings" class="app-subview" style="display: none;">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card p-4">
+                        <h5 class="fw-bold mb-3 text-teal"><i class="bi bi-piggy-bank me-2"></i>Add Savings Deposit</h5>
+                        <form id="pageSavingsForm">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Goal / Fund Name</label>
+                                <input type="text" id="savGoal" class="form-control" placeholder="e.g., Emergency Fund, Vacation" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Amount Saved</label>
+                                <input type="number" step="0.01" min="0.01" id="savAmount" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Date</label>
+                                <input type="date" id="savDate" class="form-control date-today" required>
+                            </div>
+                            <button type="submit" class="btn btn-teal w-100">Record Savings</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card p-4">
+                        <h5 class="fw-bold mb-3">Savings Ledger</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr><th>Goal Name</th><th>Date</th><th class="text-end">Amount</th><th class="text-end">Action</th></tr>
+                                </thead>
+                                <tbody id="savingsHistoryBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== REPORTS SUB-VIEW ==================== -->
+        <div id="subview-reports" class="app-subview" style="display: none;">
+            <div class="card p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                    <div>
+                        <h5 class="fw-bold mb-0">Complete Financial Statement</h5>
+                        <span class="text-muted small">All recorded income and expense entries synced from Google Sheets</span>
+                    </div>
+                    <div class="d-flex gap-2 no-print">
+                        <button onclick="exportCSV()" class="btn btn-sm btn-success"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Download CSV / Excel</button>
+                        <button onclick="window.print()" class="btn btn-sm btn-dark"><i class="bi bi-printer me-1"></i>Print / Save PDF</button>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4"><div class="p-3 bg-light rounded-3"><strong>Current Month Income:</strong> <span class="text-success fw-bold" id="repIncome">₹ 0.00</span></div></div>
+                    <div class="col-md-4"><div class="p-3 bg-light rounded-3"><strong>Current Month Expense:</strong> <span class="text-danger fw-bold" id="repExpense">₹ 0.00</span></div></div>
+                    <div class="col-md-4"><div class="p-3 bg-light rounded-3"><strong>Net Balance:</strong> <span class="fw-bold" id="repBalance">₹ 0.00</span></div></div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle mb-0">
+                        <thead class="table-light">
+                            <tr><th>Type</th><th>Title / Description</th><th>Category</th><th>Date</th><th class="text-end">Amount</th></tr>
+                        </thead>
+                        <tbody id="reportsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PROFILE SUB-VIEW ==================== -->
+        <div id="subview-profile" class="app-subview" style="display: none;">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-person-badge me-2 text-teal"></i>Personal Information</h5>
+                        <form id="profileUpdateForm">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Full Name</label>
+                                <input type="text" id="profName" class="form-control" required minlength="2">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Email Address (Read-only)</label>
+                                <input type="email" id="profEmail" class="form-control" disabled>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Display Currency</label>
+                                <select id="profCurrency" class="form-select">
+                                    <option value="₹">INR (₹)</option>
+                                    <option value="$">USD ($)</option>
+                                    <option value="€">EUR (€)</option>
+                                    <option value="£">GBP (£)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-teal">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-shield-lock me-2 text-teal"></i>Change Password</h5>
+                        <form id="passwordChangeForm">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Current Password</label>
+                                <input type="password" id="currPass" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">New Password</label>
+                                <input type="password" id="newPass" class="form-control" required minlength="6">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Confirm New Password</label>
+                                <input type="password" id="confNewPass" class="form-control" required minlength="6">
+                            </div>
+                            <button type="submit" class="btn btn-dark">Update Password</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- QUICK-ENTRY MODALS (DASHBOARD)                            -->
+<!-- ========================================================= -->
+<div class="modal fade" id="incomeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form id="modalIncomeForm" class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Add Income</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="form-label small">Source</label><input type="text" id="mIncSource" class="form-control" placeholder="e.g., Salary, Freelance" required></div>
+                <div class="mb-3"><label class="form-label small">Category</label><input type="text" id="mIncCat" class="form-control" value="Salary" required></div>
+                <div class="mb-3"><label class="form-label small">Amount</label><input type="number" step="0.01" min="0.01" id="mIncAmt" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label small">Date</label><input type="date" id="mIncDate" class="form-control date-today" required></div>
+            </div>
+            <div class="modal-footer"><button type="submit" class="btn btn-success">Save Income</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="expenseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form id="modalExpenseForm" class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Add Expense</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="form-label small">Description</label><input type="text" id="mExpDesc" class="form-control" placeholder="e.g., Groceries, Electricity Bill" required></div>
+                <div class="mb-3">
+                    <label class="form-label small">Category</label>
+                    <select id="mExpCat" class="form-select">
+                        <option>Food & Dining</option><option>Rent & Utilities</option><option>Transport</option><option>Shopping</option><option>Entertainment</option><option>Healthcare</option><option>Education</option><option>Other</option>
+                    </select>
+                </div>
+                <div class="mb-3"><label class="form-label small">Amount</label><input type="number" step="0.01" min="0.01" id="mExpAmt" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label small">Date</label><input type="date" id="mExpDate" class="form-control date-today" required></div>
+            </div>
+            <div class="modal-footer"><button type="submit" class="btn btn-danger">Save Expense</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="budgetModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form id="modalBudgetForm" class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Set Monthly Budget</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label small">Category</label>
+                    <select id="mBudCat" class="form-select">
+                        <option>Overall</option><option>Food & Dining</option><option>Rent & Utilities</option><option>Transport</option><option>Shopping</option><option>Entertainment</option><option>Healthcare</option>
+                    </select>
+                </div>
+                <div class="mb-3"><label class="form-label small">Budget Amount</label><input type="number" step="0.01" min="1" id="mBudAmt" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label small">Month</label><input type="month" id="mBudMonth" class="form-control month-today" required></div>
+            </div>
+            <div class="modal-footer"><button type="submit" class="btn btn-primary">Save Budget</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="savingsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form id="modalSavingsForm" class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Add Savings</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="form-label small">Goal Name</label><input type="text" id="mSavGoal" class="form-control" placeholder="e.g., Emergency Fund" required></div>
+                <div class="mb-3"><label class="form-label small">Amount</label><input type="number" step="0.01" min="0.01" id="mSavAmt" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label small">Date</label><input type="date" id="mSavDate" class="form-control date-today" required></div>
+            </div>
+            <div class="modal-footer"><button type="submit" class="btn btn-teal">Save Deposit</button></div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// =========================================================
+// 1. GOOGLE SHEETS APPS SCRIPT CONFIGURATION
+// =========================================================
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz0Tmf9aVWGfqZFJGWwEfeFtx-2DBpVE9GKYAld_Rs_KOw9mztstRyk9wReHNb6Dnqs/exec';
+
+// Application State
+let currentUser = JSON.parse(localStorage.getItem('fintrack_user') || 'null');
+let appData = { income: [], expenses: [], budgets: [], savings: [] };
+let barChartInstance = null;
+let doughnutChartInstance = null;
+
+// =========================================================
+// 2. UTILITY FUNCTIONS (HASHING, FORMATTING, API CALLS)
+// =========================================================
+async function hashPassword(password) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(password + "_fintrack_salt_2026");
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function formatMoney(amount) {
+    const curr = (currentUser && currentUser.currency) ? currentUser.currency : '₹';
+    return curr + ' ' + Number(amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatDateDisplay(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(String(dateStr).slice(0, 10));
+    if (isNaN(d)) return String(dateStr).slice(0, 10);
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function showLoader(show, text = 'Syncing with Google Sheets...') {
+    document.getElementById('loaderText').textContent = text;
+    document.getElementById('globalLoader').style.display = show ? 'flex' : 'none';
+}
+
+function showToast(msg, type = 'success') {
+    const el = document.getElementById('globalToast');
+    el.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show">${escapeHtml(msg)}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+    setTimeout(() => { el.innerHTML = ''; }, 5000);
+}
+
+async function sheetQuery(action, table, payload = {}) {
+    if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE') {
+        return { status: 'error', message: 'Please set GOOGLE_SCRIPT_URL in index.html first!' };
+    }
+    try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Avoids CORS preflight issues with Apps Script
+            body: JSON.stringify({ action, table, ...payload })
+        });
+        return await res.json();
+    } catch (err) {
+        return { status: 'error', message: 'Network error connecting to Google Sheets: ' + err.message };
+    }
+}
+
+// =========================================================
+// 3. NAVIGATION & ROUTING
+// =========================================================
+function navigate(page) {
+    // Check if reset link token is in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('token') && page !== 'reset') {
+        document.getElementById('resetTokenInput').value = urlParams.get('token');
+        page = 'reset';
+    }
+
+    const guestPages = ['home', 'login', 'register', 'forgot', 'reset'];
+    if (!currentUser && !guestPages.includes(page)) {
+        page = 'login';
+    }
+    if (currentUser && ['home', 'login', 'register'].includes(page)) {
+        page = 'dashboard';
+    }
+
+    // Hide all top-level views
+    document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+    document.getElementById('appShell').style.display = 'none';
+
+    if (guestPages.includes(page)) {
+        const target = document.getElementById('view-' + page);
+        if (target) target.classList.add('active');
+    } else {
+        document.getElementById('appShell').style.display = 'block';
+        document.querySelectorAll('.app-subview').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.nav-link-custom').forEach(el => el.classList.remove('active'));
+
+        const sub = document.getElementById('subview-' + page);
+        if (sub) sub.style.display = 'block';
+        const navBtn = document.getElementById('nav-' + page);
+        if (navBtn) navBtn.classList.add('active');
+
+        renderAllViews();
+    }
+}
+
+// =========================================================
+// 4. AUTHENTICATION HANDLERS
+// =========================================================
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const alertBox = document.getElementById('registerAlert');
+    alertBox.innerHTML = '';
+
+    const full_name = document.getElementById('regName').value.trim();
+    const email     = document.getElementById('regEmail').value.trim();
+    const currency  = document.getElementById('regCurrency').value;
+    const pass      = document.getElementById('regPassword').value;
+    const conf      = document.getElementById('regConfirmPassword').value;
+
+    if (pass !== conf) {
+        alertBox.innerHTML = `<div class="alert alert-danger py-2 small">Passwords do not match.</div>`;
+        return;
+    }
+
+    showLoader(true, 'Creating your account in Google Sheets...');
+    const usersRes = await sheetQuery('select', 'users');
+    if (usersRes.status !== 'ok') {
+        showLoader(false);
+        alertBox.innerHTML = `<div class="alert alert-danger py-2 small">${escapeHtml(usersRes.message)}</div>`;
+        return;
+    }
+
+    const exists = (usersRes.data || []).some(u => String(u.email || '').toLowerCase() === email.toLowerCase());
+    if (exists) {
+        showLoader(false);
+        alertBox.innerHTML = `<div class="alert alert-danger py-2 small">An account with this email already exists.</div>`;
+        return;
+    }
+
+    const hashed = await hashPassword(pass);
+    const insRes = await sheetQuery('insert', 'users', {
+        row: {
+            full_name,
+            email,
+            password: hashed,
+            currency,
+            reset_token: '',
+            reset_expires: ''
+        }
+    });
+    showLoader(false);
+
+    if (insRes.status === 'ok') {
+        alertBox.innerHTML = `<div class="alert alert-success small">Registration successful! <a href="#" onclick="navigate('login')" class="fw-bold">Login here</a>.</div>`;
+        e.target.reset();
+    } else {
+        alertBox.innerHTML = `<div class="alert alert-danger py-2 small">${escapeHtml(insRes.message)}</div>`;
+    }
+});
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const alertBox = document.getElementById('loginAlert');
+    alertBox.innerHTML = '';
+
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass  = document.getElementById('loginPassword').value;
+
+    showLoader(true, 'Verifying credentials...');
+    const usersRes = await sheetQuery('select', 'users');
+    if (usersRes.status !== 'ok') {
+        showLoader(false);
+        alertBox.innerHTML = `<div class="alert alert-danger py-2 small">${escapeHtml(usersRes.message)}</div>`;
+        return;
+    }
+
+    const hashed = await hashPassword(pass);
+    const found = (usersRes.data || []).find(u =>
+        String(u.email || '').toLowerCase() === email.toLowerCase() &&
+        String(u.password || '') === hashed
+    );
+
+    if (!found) {
+        showLoader(false);
+        alertBox.innerHTML = `<div class="alert alert-danger py-2 small">Invalid email or password.</div>`;
+        return;
+    }
+
+    currentUser = {
+        id: found.id,
+        full_name: found.full_name,
+        email: found.email,
+        currency: found.currency || '₹'
+    };
+    localStorage.setItem('fintrack_user', JSON.stringify(currentUser));
+    await syncAllData(false);
+    showLoader(false);
+    navigate('dashboard');
+});
+
+document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const alertBox = document.getElementById('forgotAlert');
+    const email = document.getElementById('forgotEmail').value.trim();
+
+    showLoader(true, 'Generating reset token...');
+    const usersRes = await sheetQuery('select', 'users');
+    const found = (usersRes.data || []).find(u => String(u.email || '').toLowerCase() === email.toLowerCase());
+
+    let linkHtml = '';
+    if (found) {
+        const token = Array.from(crypto.getRandomValues(new Uint8Array(24))).map(b => b.toString(16).padStart(2, '0')).join('');
+        const expires = new Date(Date.now() + 3600 * 1000).toISOString();
+        await sheetQuery('update', 'users', {
+            id: found.id,
+            row: { reset_token: token, reset_expires: expires }
+        });
+        document.getElementById('resetTokenInput').value = token;
+        linkHtml = `<hr><strong>Instant Reset Link:</strong><br><button type="button" onclick="navigate('reset')" class="btn btn-sm btn-teal mt-2">Click Here to Reset Password</button>`;
+    }
+    showLoader(false);
+    alertBox.innerHTML = `<div class="alert alert-info small">If that email is registered, a password reset option is ready below.${linkHtml}</div>`;
+});
+
+document.getElementById('resetForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const alertBox = document.getElementById('resetAlert');
+    const token = document.getElementById('resetTokenInput').value.trim();
+    const pass  = document.getElementById('resetNewPass').value;
+    const conf  = document.getElementById('resetConfirmPass').value;
+
+    if (pass !== conf) {
+        alertBox.innerHTML = `<div class="alert alert-danger small">Passwords do not match.</div>`;
+        return;
+    }
+
+    showLoader(true, 'Updating password...');
+    const usersRes = await sheetQuery('select', 'users');
+    const validUser = (usersRes.data || []).find(u =>
+        u.reset_token && String(u.reset_token) === token && new Date(u.reset_expires).getTime() > Date.now()
+    );
+
+    if (!validUser) {
+        showLoader(false);
+        alertBox.innerHTML = `<div class="alert alert-danger small">Invalid or expired reset token.</div>`;
+        return;
+    }
+
+    const hashed = await hashPassword(pass);
+    await sheetQuery('update', 'users', {
+        id: validUser.id,
+        row: { password: hashed, reset_token: '', reset_expires: '' }
+    });
+    showLoader(false);
+    window.history.replaceState({}, document.title, window.location.pathname);
+    alertBox.innerHTML = `<div class="alert alert-success small">Password updated successfully! <a href="#" onclick="navigate('login')" class="fw-bold">Login Now</a></div>`;
+});
+
+function logoutUser() {
+    localStorage.removeItem('fintrack_user');
+    currentUser = null;
+    appData = { income: [], expenses: [], budgets: [], savings: [] };
+    navigate('login');
+}
+
+// =========================================================
+// 5. DATA SYNC & CRUD OPERATIONS
+// =========================================================
+async function syncAllData(withLoader = true) {
+    if (!currentUser) return;
+    if (withLoader) showLoader(true, 'Syncing financial records...');
+
+    const [incRes, expRes, budRes, savRes] = await Promise.all([
+        sheetQuery('select', 'income'),
+        sheetQuery('select', 'expenses'),
+        sheetQuery('select', 'budgets'),
+        sheetQuery('select', 'savings')
+    ]);
+
+    const uid = String(currentUser.id);
+    appData.income   = (incRes.data || []).filter(r => String(r.user_id) === uid).sort((a,b) => String(b.income_date).localeCompare(String(a.income_date)));
+    appData.expenses = (expRes.data || []).filter(r => String(r.user_id) === uid).sort((a,b) => String(b.expense_date).localeCompare(String(a.expense_date)));
+    appData.budgets  = (budRes.data || []).filter(r => String(r.user_id) === uid);
+    appData.savings  = (savRes.data || []).filter(r => String(r.user_id) === uid).sort((a,b) => String(b.saved_date).localeCompare(String(a.saved_date)));
+
+    if (withLoader) showLoader(false);
+    renderAllViews();
+}
+
+async function handleInsert(table, rowObj, successMsg, modalId = null, formEl = null) {
+    showLoader(true, 'Saving to Google Sheets...');
+    rowObj.user_id = currentUser.id;
+    const res = await sheetQuery('insert', table, { row: rowObj });
+    if (res.status === 'ok') {
+        if (modalId) {
+            const modalEl = document.getElementById(modalId);
+            const modalInst = bootstrap.Modal.getInstance(modalEl);
+            if (modalInst) modalInst.hide();
+        }
+        if (formEl) formEl.reset();
+        resetDefaultDates();
+        await syncAllData(false);
+        showLoader(false);
+        showToast(successMsg, 'success');
+    } else {
+        showLoader(false);
+        showToast(res.message || 'Error saving record.', 'danger');
+    }
+}
+
+async function deleteRecord(table, id) {
+    if (!confirm('Are you sure you want to delete this record?')) return;
+    showLoader(true, 'Deleting record...');
+    const res = await sheetQuery('delete', table, { id, user_id: currentUser.id });
+    if (res.status === 'ok') {
+        await syncAllData(false);
+        showLoader(false);
+        showToast('Record deleted successfully.', 'success');
+    } else {
+        showLoader(false);
+        showToast(res.message || 'Error deleting record.', 'danger');
+    }
+}
+
+// Bind All Add Forms (Page Forms + Dashboard Modals)
+document.getElementById('pageIncomeForm').addEventListener('submit', e => {
+    e.preventDefault();
+    handleInsert('income', {
+        income_source: document.getElementById('incSource').value.trim(),
+        category: document.getElementById('incCategory').value,
+        amount: parseFloat(document.getElementById('incAmount').value),
+        income_date: document.getElementById('incDate').value
+    }, 'Income added!', null, e.target);
+});
+
+document.getElementById('modalIncomeForm').addEventListener('submit', e => {
+    e.preventDefault();
+    handleInsert('income', {
+        income_source: document.getElementById('mIncSource').value.trim(),
+        category: document.getElementById('mIncCat').value.trim(),
+        amount: parseFloat(document.getElementById('mIncAmt').value),
+        income_date: document.getElementById('mIncDate').value
+    }, 'Income added!', 'incomeModal', e.target);
+});
+
+document.getElementById('pageExpenseForm').addEventListener('submit', e => {
+    e.preventDefault();
+    handleInsert('expenses', {
+        description: document.getElementById('expDesc').value.trim(),
+        category: document.getElementById('expCategory').value,
+        amount: parseFloat(document.getElementById('expAmount').value),
+        expense_date: document.getElementById('expDate').value
+    }, 'Expense recorded!', null, e.target);
+});
+
+document.getElementById('modalExpenseForm').addEventListener('submit', e => {
+    e.preventDefault();
+    handleInsert('expenses', {
+        description: document.getElementById('mExpDesc').value.trim(),
+        category: document.getElementById('mExpCat').value,
+        amount: parseFloat(document.getElementById('mExpAmt').value),
+        expense_date: document.getElementById('mExpDate').value
+    }, 'Expense recorded!', 'expenseModal', e.target);
+});
+
+document.getElementById('pageBudgetForm').addEventListener('submit', e => {
+    e.preventDefault();
+    handleInsert('budgets', {
+        category: document.getElementById('budCategory').value,
+        amount: parseFloat(document.getElementById('budAmount').value),
+        month_year: document.getElementById('budMonth').value
+    }, 'Budget limit saved!', null, e.target);
+});
+
+document.getElementById('modalBudgetForm').addEventListener('submit', e => {
+    e.preventDefault();
+    handleInsert('budgets', {
+        category: document.getElementById('mBudCat').value,
+        amount: parseFloat(document.getElementById('mBudAmt').value),
+        month_year: document.getElementById('mBudMonth').value
+    }, 'Budget limit saved!', 'budgetModal', e.target);
+});
+
+document.getElementById('pageSavingsForm').addEventListener('submit', e => {
+    e.preventDefault();
+    handleInsert('savings', {
+        goal_name: document.getElementById('savGoal').value.trim(),
+        amount: parseFloat(document.getElementById('savAmount').value),
+        saved_date: document.getElementById('savDate').value
+    }, 'Savings deposit added!', null, e.target);
+});
+
+document.getElementById('modalSavingsForm').addEventListener('submit', e => {
+    e.preventDefault();
+    handleInsert('savings', {
+        goal_name: document.getElementById('mSavGoal').value.trim(),
+        amount: parseFloat(document.getElementById('mSavAmt').value),
+        saved_date: document.getElementById('mSavDate').value
+    }, 'Savings deposit added!', 'savingsModal', e.target);
+});
+
+// Profile & Password Forms
+document.getElementById('profileUpdateForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const full_name = document.getElementById('profName').value.trim();
+    const currency  = document.getElementById('profCurrency').value;
+
+    showLoader(true, 'Updating profile...');
+    const res = await sheetQuery('update', 'users', {
+        id: currentUser.id,
+        row: { full_name, currency }
+    });
+    showLoader(false);
+    if (res.status === 'ok') {
+        currentUser.full_name = full_name;
+        currentUser.currency  = currency;
+        localStorage.setItem('fintrack_user', JSON.stringify(currentUser));
+        renderAllViews();
+        showToast('Profile updated successfully!');
+    } else {
+        showToast(res.message || 'Error updating profile.', 'danger');
+    }
+});
+
+document.getElementById('passwordChangeForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const curr = document.getElementById('currPass').value;
+    const nw   = document.getElementById('newPass').value;
+    const conf = document.getElementById('confNewPass').value;
+
+    if (nw !== conf) {
+        showToast('New passwords do not match.', 'danger');
+        return;
+    }
+
+    showLoader(true, 'Verifying current password...');
+    const usersRes = await sheetQuery('select', 'users');
+    const currHash = await hashPassword(curr);
+    const valid = (usersRes.data || []).find(u => String(u.id) === String(currentUser.id) && String(u.password) === currHash);
+
+    if (!valid) {
+        showLoader(false);
+        showToast('Current password is incorrect.', 'danger');
+        return;
+    }
+
+    const newHash = await hashPassword(nw);
+    const upd = await sheetQuery('update', 'users', { id: currentUser.id, row: { password: newHash } });
+    showLoader(false);
+    if (upd.status === 'ok') {
+        e.target.reset();
+        showToast('Password changed successfully!');
+    } else {
+        showToast('Failed to update password.', 'danger');
+    }
+});
+
+// =========================================================
+// 6. RENDER UI & CHARTS
+// =========================================================
+function renderAllViews() {
+    if (!currentUser) return;
+
+    if (GOOGLE_SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE') {
+        document.getElementById('configWarning').style.display = 'block';
+    }
+
+    document.getElementById('navUserName').textContent = currentUser.full_name;
+    document.getElementById('profName').value = currentUser.full_name;
+    document.getElementById('profEmail').value = currentUser.email;
+    document.getElementById('profCurrency').value = currentUser.currency || '₹';
+
+    const now = new Date();
+    const currentMonth = now.toISOString().slice(0, 7); // YYYY-MM
+    const monthDisplay = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    document.getElementById('currentMonthLabel').textContent = 'Overview for ' + monthDisplay;
+    document.getElementById('doughnutTitle').textContent = 'Expense Breakdown (' + now.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) + ')';
+
+    // KPI Calculations
+    let monthlyIncome = 0, monthlyExpense = 0, totalSavings = 0, monthlyBudget = 0;
+    const catMap = {};
+
+    appData.income.forEach(r => {
+        if (String(r.income_date).startsWith(currentMonth)) monthlyIncome += Number(r.amount || 0);
+    });
+    appData.expenses.forEach(r => {
+        if (String(r.expense_date).startsWith(currentMonth)) {
+            const amt = Number(r.amount || 0);
+            monthlyExpense += amt;
+            const c = r.category || 'Other';
+            catMap[c] = (catMap[c] || 0) + amt;
+        }
+    });
+    appData.savings.forEach(r => { totalSavings += Number(r.amount || 0); });
+    appData.budgets.forEach(r => {
+        if (String(r.month_year) === currentMonth) monthlyBudget += Number(r.amount || 0);
+    });
+
+    const remainingBudget = monthlyBudget - monthlyExpense;
+
+    document.getElementById('kpiIncome').textContent  = formatMoney(monthlyIncome);
+    document.getElementById('kpiExpense').textContent = formatMoney(monthlyExpense);
+    document.getElementById('kpiSavings').textContent = formatMoney(totalSavings);
+    const budEl = document.getElementById('kpiBudget');
+    budEl.textContent = formatMoney(remainingBudget);
+    budEl.className = 'fw-bold mt-1 mb-0 ' + (remainingBudget < 0 ? 'text-danger' : 'text-primary');
+
+    // Reports Summary
+    document.getElementById('repIncome').textContent  = formatMoney(monthlyIncome);
+    document.getElementById('repExpense').textContent = formatMoney(monthlyExpense);
+    document.getElementById('repBalance').textContent = formatMoney(monthlyIncome - monthlyExpense);
+
+    // AI Insights
+    const insights = [];
+    if (monthlyIncome > 0) {
+        const rate = (((monthlyIncome - monthlyExpense) / monthlyIncome) * 100).toFixed(1);
+        if (rate >= 20) {
+            insights.push(`Healthy cash flow: You are retaining <strong>${rate}%</strong> of your monthly income, exceeding the recommended 20% benchmark.`);
+        } else if (rate > 0) {
+            insights.push(`Moderate retention: Your net savings rate is <strong>${rate}%</strong>. Trimming discretionary categories could push this above 20%.`);
+        } else {
+            insights.push(`Deficit alert: Your monthly expenses exceed your recorded income by <strong>${formatMoney(Math.abs(monthlyIncome - monthlyExpense))}</strong>.`);
+        }
+    }
+    const sortedCats = Object.entries(catMap).sort((a,b) => b[1] - a[1]);
+    if (sortedCats.length > 0) {
+        const [topCat, topVal] = sortedCats[0];
+        const share = monthlyExpense > 0 ? ((topVal / monthlyExpense) * 100).toFixed(1) : 0;
+        insights.push(`Top spending driver: <strong>${escapeHtml(topCat)}</strong> accounts for <strong>${share}%</strong> (${formatMoney(topVal)}) of your spending this month.`);
+    }
+    if (insights.length === 0) {
+        insights.push("Start logging this month's income and expenses to unlock personalized spending velocity insights.");
+    }
+    document.getElementById('aiInsightsList').innerHTML = insights.map(i => `<li>${i}</li>`).join('');
+
+    // Recent Transactions & Full Statement
+    const combined = [
+        ...appData.income.map(r => ({ type: 'Income', title: r.income_source, category: r.category, date: String(r.income_date).slice(0,10), amount: Number(r.amount) })),
+        ...appData.expenses.map(r => ({ type: 'Expense', title: r.description || r.category, category: r.category, date: String(r.expense_date).slice(0,10), amount: Number(r.amount) }))
+    ].sort((a,b) => b.date.localeCompare(a.date));
+
+    const recentHtml = combined.slice(0, 8).map(tx => `
+        <tr>
+            <td>${tx.type === 'Income' ? '<span class="badge bg-success bg-opacity-10 text-success">Income</span>' : '<span class="badge bg-danger bg-opacity-10 text-danger">Expense</span>'}</td>
+            <td class="fw-medium">${escapeHtml(tx.title)}</td>
+            <td><span class="small text-muted">${escapeHtml(tx.category)}</span></td>
+            <td class="small">${formatDateDisplay(tx.date)}</td>
+            <td class="text-end fw-bold ${tx.type === 'Income' ? 'text-success' : 'text-danger'}">${tx.type === 'Income' ? '+' : '-'}${formatMoney(tx.amount)}</td>
+        </tr>
+    `).join('');
+    document.getElementById('recentTransactionsBody').innerHTML = recentHtml || `<tr><td colspan="5" class="text-center py-4 text-muted">No transactions recorded yet.</td></tr>`;
+
+    document.getElementById('reportsTableBody').innerHTML = combined.map(tx => `
+        <tr>
+            <td>${tx.type}</td>
+            <td>${escapeHtml(tx.title)}</td>
+            <td>${escapeHtml(tx.category)}</td>
+            <td>${formatDateDisplay(tx.date)}</td>
+            <td class="text-end fw-bold ${tx.type === 'Income' ? 'text-success' : 'text-danger'}">${tx.type === 'Income' ? '+' : '-'}${formatMoney(tx.amount)}</td>
+        </tr>
+    `).join('') || `<tr><td colspan="5" class="text-center py-4 text-muted">No financial records available.</td></tr>`;
+
+    // Income History Table
+    document.getElementById('incomeHistoryBody').innerHTML = appData.income.map(inc => `
+        <tr>
+            <td class="fw-medium">${escapeHtml(inc.income_source)}</td>
+            <td><span class="badge bg-light text-dark border">${escapeHtml(inc.category)}</span></td>
+            <td class="small">${formatDateDisplay(inc.income_date)}</td>
+            <td class="text-end fw-bold text-success">+${formatMoney(inc.amount)}</td>
+            <td class="text-end"><button onclick="deleteRecord('income', '${inc.id}')" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td>
+        </tr>
+    `).join('') || `<tr><td colspan="5" class="text-center py-4 text-muted">No income records found.</td></tr>`;
+
+    // Expense History Table
+    document.getElementById('expenseHistoryBody').innerHTML = appData.expenses.map(exp => `
+        <tr>
+            <td class="fw-medium">${escapeHtml(exp.description || exp.category)}</td>
+            <td><span class="badge bg-light text-dark border">${escapeHtml(exp.category)}</span></td>
+            <td class="small">${formatDateDisplay(exp.expense_date)}</td>
+            <td class="text-end fw-bold text-danger">-${formatMoney(exp.amount)}</td>
+            <td class="text-end"><button onclick="deleteRecord('expenses', '${exp.id}')" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td>
+        </tr>
+    `).join('') || `<tr><td colspan="5" class="text-center py-4 text-muted">No expense records found.</td></tr>`;
+
+    // Budgets Progress Cards
+    if (appData.budgets.length === 0) {
+        document.getElementById('budgetsListContainer').innerHTML = `<p class="text-muted text-center py-4 mb-0">No budgets set yet. Create one to monitor 80% &amp; 100% spending alerts.</p>`;
+    } else {
+        document.getElementById('budgetsListContainer').innerHTML = appData.budgets.map(bud => {
+            const bMonth = String(bud.month_year || currentMonth);
+            const bCat   = String(bud.category || 'Overall');
+            const bLimit = Number(bud.amount || 0);
+            let spent = 0;
+            appData.expenses.forEach(exp => {
+                if (String(exp.expense_date).startsWith(bMonth)) {
+                    if (bCat === 'Overall' || String(exp.category).toLowerCase() === bCat.toLowerCase()) {
+                        spent += Number(exp.amount || 0);
+                    }
+                }
+            });
+            const pct = bLimit > 0 ? ((spent / bLimit) * 100).toFixed(1) : 0;
+            const barClass = pct >= 100 ? 'bg-danger' : (pct >= 80 ? 'bg-warning' : 'bg-success');
+            const badgeHtml = pct >= 100
+                ? `<span class="badge bg-danger ms-1">100%+ Limit Exceeded!</span>`
+                : (pct >= 80 ? `<span class="badge bg-warning text-dark ms-1">80%+ Warning</span>` : '');
+
+            return `
+                <div class="border rounded-3 p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <div>
+                            <span class="fw-bold">${escapeHtml(bCat)}</span>
+                            <span class="badge bg-light text-dark border ms-2">${escapeHtml(bMonth)}</span>
+                            ${badgeHtml}
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="small fw-semibold">${formatMoney(spent)} / ${formatMoney(bLimit)} (${pct}%)</span>
+                            <button onclick="deleteRecord('budgets', '${bud.id}')" class="btn btn-sm btn-outline-danger py-0 px-2"><i class="bi bi-x"></i></button>
+                        </div>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar ${barClass}" style="width: ${Math.min(100, pct)}%"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Savings Ledger Table
+    document.getElementById('savingsHistoryBody').innerHTML = appData.savings.map(sav => `
+        <tr>
+            <td class="fw-medium">${escapeHtml(sav.goal_name)}</td>
+            <td class="small">${formatDateDisplay(sav.saved_date)}</td>
+            <td class="text-end fw-bold text-teal">${formatMoney(sav.amount)}</td>
+            <td class="text-end"><button onclick="deleteRecord('savings', '${sav.id}')" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td>
+        </tr>
+    `).join('') || `<tr><td colspan="4" class="text-center py-4 text-muted">No savings recorded yet.</td></tr>`;
+
+    renderCharts(sortedCats);
+}
+
+function renderCharts(sortedCats) {
+    // 6-Month Bar Chart
+    const labels = [], incSeries = [], expSeries = [];
+    const now = new Date();
+    for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const mKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+        labels.push(d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }));
+
+        let mInc = 0, mExp = 0;
+        appData.income.forEach(r => { if (String(r.income_date).startsWith(mKey)) mInc += Number(r.amount || 0); });
+        appData.expenses.forEach(r => { if (String(r.expense_date).startsWith(mKey)) mExp += Number(r.amount || 0); });
+        incSeries.push(mInc);
+        expSeries.push(mExp);
+    }
+
+    const ctxBar = document.getElementById('incomeExpenseChart');
+    if (ctxBar) {
+        if (barChartInstance) barChartInstance.destroy();
+        barChartInstance = new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [
+                    { label: 'Income', data: incSeries, backgroundColor: '#0D9488', borderRadius: 6 },
+                    { label: 'Expenses', data: expSeries, backgroundColor: '#EF4444', borderRadius: 6 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+        });
+    }
+
+    // Expense Doughnut Chart
+    const ctxDoughnut = document.getElementById('expenseDoughnutChart');
+    if (ctxDoughnut) {
+        if (doughnutChartInstance) doughnutChartInstance.destroy();
+        const catLabels = sortedCats.map(c => c[0]);
+        const catValues = sortedCats.map(c => c[1]);
+        doughnutChartInstance = new Chart(ctxDoughnut, {
+            type: 'doughnut',
+            data: {
+                labels: catLabels.length ? catLabels : ['No Data'],
+                datasets: [{
+                    data: catValues.length ? catValues : [1],
+                    backgroundColor: catValues.length
+                        ? ['#0D9488', '#0B192C', '#3B82F6', '#F59E0B', '#EF4444', '#8B5CF6', '#10B981', '#EC4899']
+                        : ['#CBD5E1']
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+}
+
+function exportCSV() {
+    const rows = [['Type', 'Title / Description', 'Category', 'Date', 'Amount']];
+    appData.income.forEach(r => rows.push(['Income', `"${String(r.income_source).replace(/"/g, '""')}"`, `"${r.category}"`, String(r.income_date).slice(0,10), r.amount]));
+    appData.expenses.forEach(r => rows.push(['Expense', `"${String(r.description || r.category).replace(/"/g, '""')}"`, `"${r.category}"`, String(r.expense_date).slice(0,10), '-' + r.amount]));
+
+    const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+    const link = document.createElement("a");
+    link.setAttribute("href", encodeURI(csvContent));
+    link.setAttribute("download", `FinTrack_Statement_${new Date().toISOString().slice(0,10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function resetDefaultDates() {
+    const today = new Date().toISOString().slice(0, 10);
+    const month = today.slice(0, 7);
+    document.querySelectorAll('.date-today').forEach(el => el.value = today);
+    document.querySelectorAll('.month-today').forEach(el => el.value = month);
+}
+
+// =========================================================
+// 7. INITIALIZATION ON PAGE LOAD
+// =========================================================
+window.addEventListener('DOMContentLoaded', async () => {
+    resetDefaultDates();
+    if (currentUser) {
+        navigate('dashboard');
+        await syncAllData(true);
+    } else {
+        navigate('home');
+    }
+});
+</script>
+</body>
+</html>
